@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porta — abra a porta pro mundo digital</title>
+<meta name="description" content="Um agente grátis, pra sempre, que mora no seu celular e no seu computador. Vídeo, pesquisa, música e páginas aparecem na conversa, sem abrir o navegador.">
+<style>
+:root{--bg:#12141a;--fg:#eceef3;--mut:#a3a9b8;--rox:#4a2a5e;--lil:#c29bf0;--card:#1a1d26cc;--bd:#2c3142}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.55 system-ui,sans-serif;background-attachment:fixed}
+a{color:var(--lil)}
+/* a página toda cabe numa coluna central de 1160px: em monitor grande sobra margem, nada estica */
+:root{--mx:max(0px,calc((100vw - 1160px)/2));--pal:min(46vw,500px)}
+#palco{position:fixed;left:var(--mx);top:0;width:var(--pal);height:100vh;z-index:1;pointer-events:none}
+.passos{margin-left:calc(var(--mx) + var(--pal));padding-right:max(4vw,var(--mx))}
+.passo{min-height:92vh;display:flex;align-items:center}
+.cartao{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:22px;padding:30px 32px;max-width:520px}
+.cartao.vis{opacity:1;transform:none}
+.tag{color:var(--lil);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+h1{font-size:clamp(38px,5.4vw,66px);line-height:1.04;margin:0 0 16px}h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin:0 0 12px}
+p{color:var(--mut);margin:0 0 12px}.cartao p:last-child{margin-bottom:0}
+.btn{display:inline-block;background:var(--lil);color:#1b0d28;padding:13px 26px;border-radius:999px;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:17px;font-family:inherit}
+.btn.o{background:none;color:var(--fg);border:1px solid var(--bd)}
+.linha{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.zero{font-size:clamp(48px,6.5vw,84px);font-weight:800;line-height:1;margin:6px 0 10px;background:linear-gradient(90deg,#c29bf0,#7cc4ff);-webkit-background-clip:text;color:transparent}
+.passos,footer{transition:filter .25s ease,opacity .25s ease}
+body.voando .passos,body.voando footer{filter:blur(9px);opacity:.35}
+#som{position:fixed;right:150px;top:6px;z-index:4;width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:#12141acc;backdrop-filter:blur(8px);font-size:16px;cursor:pointer;padding:0;color:var(--fg)}
+#somov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#08060ccc;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity .4s}
+#somov.fora{opacity:0;pointer-events:none}
+#somov .big{font-size:22px;padding:20px 38px;display:flex;gap:12px;align-items:center;box-shadow:0 0 60px #c29bf055}
+#somov a{color:var(--mut);font-size:14px}
+#fundo{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;display:block}
+html:has(body.loop),body.loop{background:transparent!important}body.loop #site-footer,body.loop .passos,body.loop footer,body.loop .dica,body.loop .rasc,body.loop #som,body.loop #somov,body.loop #fundo{display:none}
+body.loop #palco{left:0;width:100vw!important;height:100vh!important;background:none!important;padding:0!important}
+.dica{position:fixed;left:calc(var(--mx) + var(--pal)/2);bottom:22px;transform:translateX(-50%);z-index:2;color:var(--mut);font-size:13px;letter-spacing:.1em;transition:opacity .5s}
+.ver{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;z-index:9}.ver.on{display:flex}
+.ver .box{background:#1a1d26;border:1px solid var(--bd);border-radius:22px;padding:30px;max-width:420px;text-align:center}
+footer{margin-left:calc(var(--mx) + var(--pal));padding:30px 4vw 40px;color:var(--mut);font-size:14px}
+.rasc{position:fixed;right:12px;top:10px;z-index:3;background:#3a2a10;color:#ffd596;font-size:12px;padding:4px 10px;border-radius:999px}
+@media(max-width:820px){#site-footer{margin-left:auto!important}
+ :root{--mx:0px;--pal:100vw}
+ body{font-size:16px}
+ #palco{width:100vw;left:0;height:42vh;background:linear-gradient(#12141a 82%,transparent)}
+ .passos,footer{margin-left:0;padding:0 14px}
+ .passo{min-height:100vh;align-items:flex-start;padding-top:44vh;padding-bottom:3vh}
+ .cartao{padding:18px 18px;max-width:none;width:100%}
+ h1{font-size:clamp(30px,9vw,40px)}h2{font-size:clamp(24px,7vw,30px)}
+ .zero{font-size:clamp(40px,12vw,56px)}
+ .dica{left:50%;bottom:auto;top:39vh}
+ .rasc{display:none}
+}
+</style></head><body>
+<div class="rasc">rascunho de proposta</div>
+<canvas id="palco"></canvas>
+<canvas id="fundo"></canvas><button id="som" type="button" title="som do olho">🔇</button>
+<div id="somov"><button class="btn big" id="somligar" type="button">🔊 Ligar o som</button><div style="color:var(--mut);font-size:15px;max-width:300px;text-align:center">O olho fala com você nesta página. Dá pra desligar no alto-falante.</div><a href="#" id="semsom">seguir sem som</a></div>
+<div class="dica" id="dica">role pra baixo ↓</div>
+<div class="passos">
+<section class="passo" data-passo="0"><div class="cartao"><div id="hero-esc" hidden><div class="tag">Pronto</div><h2>Escolha onde abrir a porta.</h2><p>Grátis, pra sempre. Ainda não saiu: o seu clique me diz onde você quer primeiro.</p><div class="linha"><a class="btn" href="#" data-dl="porta-android">Android</a><a class="btn" href="#" data-dl="porta-iphone">iPhone</a><a class="btn o" href="#" data-dl="porta-linux">Linux</a><a class="btn o" href="#" data-dl="porta-windows">Windows</a><a class="btn o" href="#" data-dl="porta-mac">Mac</a></div><p style="margin-top:16px"><a href="#" id="voltar">← voltar</a></p></div><div id="hero-txt"><div class="tag">Porta</div><h1>Abra a porta pro mundo digital.</h1><p>Um agente grátis, pra sempre, que mora no seu celular e no seu computador. Você pede, e o vídeo, a pesquisa, a música e a página aparecem na conversa.</p><p>Quem abre a porta é ele. Role pra baixo e acompanhe o olho, ou clique na porta pra já escolher onde baixar.</p></div></div></section>
+<section class="passo" data-passo="1"><div class="cartao"><div class="tag">1 · Fale ou escreva</div><h2>Ele ouve você.</h2><p>Segure o botão e fale, ou digite. As barrinhas verdes mexem com a sua voz, pra você saber que ele está escutando.</p></div></section>
+<section class="passo" data-passo="2"><div class="cartao"><div class="tag">2 · Pensa</div><h2>Depois, ele pensa.</h2><p>Quando o olho vira uma nuvem, ele está pensando no que você pediu. Sem tela de carregando, sem roda girando.</p></div></section>
+<section class="passo" data-passo="3"><div class="cartao"><div class="tag">3 · Procura</div><h2>Sai procurando por você.</h2><p>Com a lupa na mão, ele vai à internet. As páginas passam dentro da lente, e cada alfinete vermelho é um lugar onde ele leu.</p></div></section>
+<section class="passo" data-passo="4"><div class="cartao"><div class="tag">4 · Mostra</div><h2>E traz o resultado pra conversa.</h2><p>Vídeos, páginas, músicas: tudo aparece ali mesmo, pra você escolher e tocar. Nada de abrir o navegador, nem digitar de novo.</p></div></section>
+<section class="passo" data-passo="5"><div class="cartao"><div class="tag">5 · Faz</div><h2>Mexe no computador, e você vê.</h2><p>Pra tarefas de código e de arquivo, o olho vira o seu parceiro de bancada: lê, escreve e conta, passo a passo, o que está mudando.</p></div></section>
+<section class="passo" data-passo="6"><div class="cartao"><div class="tag">6 · Responde</div><h2>Fala de volta, se você quiser.</h2><p>Com as mãos ocupadas, ele responde em voz alta. A linha branca embaixo do olho mexe com a fala dele.</p></div></section>
+<section class="passo" data-passo="7"><div class="cartao"><div class="tag">Celular e computador</div><h2>A mesma conversa nos dois.</h2><p>Começou no computador, continua no celular. Ele é um só, e lembra do que você já conversou.</p></div></section>
+<section class="passo" data-passo="8"><div class="cartao"><div class="tag">Preço</div><div class="zero">Grátis.<br>Pra sempre.</div><p>É uma iniciativa pra todo mundo ter o seu próprio agente, a sua porta pro mundo digital, de graça e pra sempre, e poder mexer nele do seu jeito.</p><p>Sem plano, sem cartão, sem anúncio. A IA que ele usa é a da sua própria conta, e os seus dados ficam com você.</p></div></section>
+<section class="passo" data-passo="9" id="baixar"><div class="cartao"><div class="tag">Pronto?</div><h2>Abra a porta.</h2><p>Escolha onde instalar.</p><div class="linha"><a class="btn" href="#" data-dl="android">Android</a><a class="btn" href="#" data-dl="iphone">iPhone</a><a class="btn o" href="#" data-dl="linux">Linux</a><a class="btn o" href="#" data-dl="windows">Windows</a><a class="btn o" href="#" data-dl="mac">Mac</a></div></div></section>
+</div>
+<style>
+#site-footer{margin-left:calc(var(--mx) + var(--pal))!important;margin-right:auto;width:100%;max-width:calc(480px + 38px);margin:0 auto;padding:19px}
+#portfolio-btn{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:center;width:100%;padding:25px;text-decoration:none;background:linear-gradient(120deg,#080808 0%,#45f287 55%,#080808 100%);color:#fff;cursor:pointer}
+#portfolio-btn.has-shader{background:#0a0a0a}
+#pf-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+#portfolio-btn span{font-family:-apple-system,system-ui,sans-serif;font-size:clamp(2.6rem,13vw,4rem);font-weight:900;letter-spacing:-.03em;line-height:.95;color:#f0ede8}
+#portfolio-btn:focus-visible{outline:3px solid #c29bf0;outline-offset:3px}
+</style>
+<footer id="site-footer"><a id="portfolio-btn" href="https://wayne.blue"><canvas id="pf-canvas" aria-hidden="true"></canvas><span>ueine.blue</span></a></footer>
+<script type="module" src="lib/portfolio-shader.js"></script>
+<footer>Porta · rascunho de proposta · feito pelo olho</footer>
+<div class="ver" id="ver2"><div class="box"><h2>Ainda não abriu</h2><p>Você chegou antes de todo mundo. Deixe seu e-mail e a Porta te chama quando abrir (opcional).</p>
+<form id="f"><input type="email" placeholder="seu@email.com" style="padding:12px 16px;border-radius:999px;border:1px solid var(--bd);background:#0d0f14;color:var(--fg);width:100%;margin-bottom:10px;font-family:inherit"><button class="btn">Me avisa</button></form><p style="margin-top:12px"><a href="#" id="fecha">fechar</a></p></div></div>
+<script>
+/* fundo: o mesmo shader do portfólio (ondas de cor sobre o escuro + blocos que trocam em degraus), na cor do olho */
+(()=>{const cv=document.getElementById("fundo");if(!cv||/loop=1/.test(location.search))return;const gl=cv.getContext("webgl");if(!gl)return;
+const vs="attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
+const fs=`precision highp float;varying vec2 v;uniform float t;uniform vec3 col;uniform vec2 px;
+float rnd(vec2 s){return fract(sin(dot(s,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 uv=v;float w=.5*sin(t*.7+uv.x*6.)+.3*cos(t*.9+uv.y*8.)+.2*sin(t*.5+(uv.x+uv.y)*10.);float val=sin(w*.5+uv.x*2.-uv.y*2.);
+vec3 dark=vec3(.035);vec3 c1=mix(dark,col,smoothstep(-.5,10.,val));vec3 c2=mix(dark,col,smoothstep(-.5,.3,val));vec3 f=mix(c2,c1,smoothstep(.1,.7,val)*.9);
+f+=vec3(rnd(uv*(t*.1+1.))*.025);gl_FragColor=vec4(f*.8,1.);}`;
+const sh=(ty,src)=>{const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);return x},pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));const sh2v=sh(gl.VERTEX_SHADER,vs);const sh2f=sh(gl.FRAGMENT_SHADER,fs);gl.attachShader(pr,sh2f);gl.linkProgram(pr);gl.useProgram(pr);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,-1,1,1,-1,1]),gl.STATIC_DRAW);const la=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
+const ut=gl.getUniformLocation(pr,"t"),uc=gl.getUniformLocation(pr,"col"),up=gl.getUniformLocation(pr,"px");
+function rs(){const d=Math.min(1.5,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;gl.viewport(0,0,cv.width,cv.height)}addEventListener("resize",rs);rs();
+const COR=[[.29,.16,.37],[.29,.16,.37],[.29,.16,.37],[.17,.30,.50],[.17,.30,.50],[.10,.36,.20],[.29,.16,.37],[.29,.16,.37],[.45,.30,.15],[.45,.30,.15]];
+let cur=COR[0].slice(),t0=performance.now();
+(function f(){requestAnimationFrame(f);const al=COR[window.__passoAtual||0]||COR[0];for(let i=0;i<3;i++)cur[i]+=(al[i]*1.25-cur[i])*.02;
+gl.uniform1f(ut,((performance.now()-t0)/1000*.4)%1000);gl.uniform3f(uc,cur[0],cur[1],cur[2]);gl.uniform2f(up,cv.width,cv.height);gl.drawArrays(gl.TRIANGLES,0,6)})()})();
+</script>
+<script src="lib/olho.js"></script>
+<script>
+(()=>{
+{const m=location.search.match(/y=(\d+)/);if(m)addEventListener('load',()=>scrollTo({top:+m[1],behavior:'instant'}))}
+const DBG=(location.search.match(/dbg=(\d+)-(\d+)/)||[]).slice(1).map(Number);
+const LOOPM=/loop=1/.test(location.search);if(LOOPM)document.body.classList.add('loop');
+let LT=0;const agora=()=>LOOPM?LT:performance.now();let FORCA=null;
+const TAU=Math.PI*2, W=560, H=640, cv=document.getElementById("palco"), c=cv.getContext("2d");
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?2*t*t:1-2*(1-t)**2;
+let S=1,OX=0,OY=0,DPR=1;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);const w=cv.clientWidth,h=cv.clientHeight;cv.width=w*DPR;cv.height=h*DPR;S=Math.min(w/W,h/H,.9);OX=(w-W*S)/2;OY=(h-H*S)/2}
+addEventListener("resize",resize);resize();
+const o=new Olho({bg:"#4a2a5e",lado:"direita",seed:5});
+const A={phone:0,laptop:0,door:1,exY:300,exX:70,seta:0,braco:0,aber:0,cards:0,mini:0,tag:0};
+const M={u1:"acha uns vídeos de pão de fermentação natural",a1:"Achei esses. Toca qualquer um aqui mesmo.",u2:"salva a receita do primeiro aí no computador",a2:"Salvei em receitas/pao.md.",u3:"me lembra de comprar fermento amanhã às 9",a3:"Anotado: amanhã, 9h, comprar fermento."};
+const msg=(k,lado,txt)=>({k,lado,txt:txt==null?M[k]:txt});
+const TXT=["> abrindo o vídeo \"Pão sem sova\"","> anotando ingredientes e passos","> salvo em pao.md"];
+let passo=0,p=0,chat={items:[],pontos:false,cards:0}, txtI=0, ultimo=-1;
+/* ---------- desenho ---------- */
+const rr=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
+function quebra(t,w){const ps=t.split(" "),ls=[];let l="";for(const q of ps){const x=l?l+" "+q:q;if(c.measureText(x).width>w&&l){ls.push(l);l=q}else l=x}if(l)ls.push(l);return ls}
+const pop={};function pegaPop(id,ok){if(!ok){delete pop[id];return 1}if(!pop[id])pop[id]=agora();const k=clamp((agora()-pop[id])/260);return 1-(1-k)**3}
+function alturaItem(it,w,fs){c.font=fs+"px system-ui";return quebra(it.txt||" ",w*.88-20).length*(fs+4)+12+7}
+function bolha(x,y,w,it,fs){const kk=pegaPop(it.k+fs,!!it.txt);c.save();c.globalAlpha*=kk;c.translate(0,(1-kk)*8);c.font=fs+"px system-ui";const ls=quebra(it.txt||" ",w*.88-20),h=ls.length*(fs+4)+12;const bx=it.lado>0?x+w*.12:x,bw=w*.88;
+  c.fillStyle=it.lado>0?"#3b2a63":"#232836";rr(bx,y,bw,h,12);c.fill();c.fillStyle="#eceef3";ls.forEach((l,i)=>c.fillText(l,bx+9,y+fs+4+i*(fs+4)));c.restore();return h+7}
+const COLS=[["#a1451f","#f5a25d","Pão sem sova"],["#2d5d9e","#7cc4ff","Fermento do zero"],["#2d7a4a","#8fd18f","5 erros comuns"]];
+function cartoes(x,y,w,fs){const cw=(w-12)/3;COLS.forEach((k,i)=>{const a=clamp(chat.cards*3-i);if(a<=0)return;c.save();c.globalAlpha*=a;const cx=x+i*(cw+6),cy=y+(1-a)*10;const g=c.createLinearGradient(cx,cy,cx+cw,cy+cw*.6);g.addColorStop(0,k[0]);g.addColorStop(1,k[1]);c.fillStyle=g;rr(cx,cy,cw,cw*.62,8);c.fill();
+  c.fillStyle="#fff";c.beginPath();c.moveTo(cx+cw/2-6,cy+cw*.31-8);c.lineTo(cx+cw/2+8,cy+cw*.31);c.lineTo(cx+cw/2-6,cy+cw*.31+8);c.fill();c.font=(fs-2)+"px system-ui";c.fillStyle="#cfd3de";quebra(k[2],cw).forEach((l,j)=>c.fillText(l,cx,cy+cw*.62+13+j*12));c.restore()})}
+function conversa(x,y,w,h,fs){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.textBaseline="alphabetic";
+  const iw=w-12,cardsH=(iw-12)/3*.62+13+26,its=chat.items;
+  // altura total pra rolar sozinha: o último balão sempre aparece
+  let tot=8;its.forEach(it=>{tot+=alturaItem(it,iw,fs);if(it.k==="a1"&&chat.cards>0)tot+=cardsH*Math.min(1,chat.cards*3)});if(chat.pontos)tot+=30;
+  const off=Math.max(0,tot-h+6);o.rolagem=lerp(o.rolagem||0,off,.3);c.translate(0,-(o.rolagem||0));
+  let yy=y+8;
+  for(const it of its){yy+=bolha(x+6,yy,iw,it,fs);if(it.k==="a1"&&chat.cards>0){cartoes(x+6,yy,iw,fs);yy+=cardsH*Math.min(1,chat.cards*3)}}
+  if(chat.pontos){c.fillStyle="#232836";rr(x+6,yy,52,24,12);c.fill();for(let i=0;i<3;i++){c.fillStyle="#c29bf0";c.beginPath();c.arc(x+20+i*12,yy+12+Math.sin(o.quadro/5+i)*2.5,3,0,TAU);c.fill()}}
+  if(chat.somBtn&&!LOOPM){c.translate(0,o.rolagem||0);const bx=x+6,by=y+h-26,bw=iw,bh=20;c.fillStyle="#4a2a5e";rr(bx,by,bw,bh,10);c.fill();c.fillStyle="#eadcf7";c.font="bold "+(fs-1)+"px system-ui";c.fillText("🔈 toque pra ouvir o olho",bx+10,by+bh-6);const m=c.getTransform(),p0=m.transformPoint(new DOMPoint(bx,by)),p1=m.transformPoint(new DOMPoint(bx+bw,by+bh));sombtn={x0:p0.x,y0:p0.y,x1:p1.x,y1:p1.y}}
+  c.restore()}
+function celular(x,y,esc,a){if(a<.01)return;c.save();c.globalAlpha=a;c.translate(x,y);c.scale(esc,esc);
+  c.shadowColor="#0008";c.shadowBlur=30;c.fillStyle="#0c0e13";rr(0,0,176,350,26);c.fill();c.shadowBlur=0;c.strokeStyle="#3a4152";c.lineWidth=2;c.stroke();
+  c.fillStyle="#12151c";rr(8,10,160,330,19);c.fill();c.fillStyle="#0c0e13";rr(60,14,56,8,4);c.fill();
+  conversa(10,30,156,270,11);
+  c.fillStyle="#1d2230";rr(16,308,144,26,13);c.fill();c.fillStyle="#6c7388";c.font="10px system-ui";c.fillText(o.ouvindo==="fala"?"ouvindo…":"escreva ou fale…",28,325);
+  c.fillStyle=o.ouvindo==="fala"?"#7bdc93":"#4a2a5e";c.beginPath();c.arc(146,321,9,0,TAU);c.fill();c.restore()}
+function notebook(x,y,a){if(a<.01)return;c.save();c.globalAlpha=a;c.translate(x,y);
+  c.shadowColor="#0008";c.shadowBlur=30;c.fillStyle="#0c0e13";rr(0,0,330,208,12);c.fill();c.shadowBlur=0;c.strokeStyle="#3a4152";c.lineWidth=2;c.stroke();
+  c.fillStyle="#12151c";rr(8,8,314,192,6);c.fill();conversa(12,14,306,180,12);
+  c.fillStyle="#2a2f3c";c.beginPath();c.moveTo(-18,208);c.lineTo(348,208);c.lineTo(332,226);c.lineTo(-2,226);c.closePath();c.fill();c.fillStyle="#3a4152";rr(130,208,70,5,2);c.fill();c.restore()}
+function porta(a){if(a<.01)return;const dx=310,dy=120,dw=170,dh=330,rad=85,ang=A.aber*1.35,ca=Math.cos(ang),sa=Math.sin(ang);
+  c.save();c.globalAlpha=a;
+  // batente + luz
+  const arco=(x0,y0,w,h,r,fn)=>{const pts=[];pts.push([0,h]);pts.push([0,r]);for(let i=0;i<=24;i++){const t=Math.PI+i/24*Math.PI;pts.push([r+r*Math.cos(t)*(w/2/r)*1-(r-w/2)*0,r+r*Math.sin(t)])}pts.push([w,r]);pts.push([w,h]);return pts};
+  const forma=(m,x0,y0,w,h,RX,RY)=>{/* arco "achatado": cantos bem redondos e topo esticado, não um semicírculo */const rx=RX??Math.min(w*.42,w/2),ry=RY??rx*1.25,pts=[[0,h],[0,ry]];for(let i=1;i<16;i++){const t=Math.PI+i/16*Math.PI/2;pts.push([rx+rx*Math.cos(t),ry+ry*Math.sin(t)])}pts.push([rx,0],[w-rx,0]);for(let i=1;i<16;i++){const t=1.5*Math.PI+i/16*Math.PI/2;pts.push([w-rx+rx*Math.cos(t),ry+ry*Math.sin(t)])}pts.push([w,ry],[w,h]);return pts.map(([px,py])=>m(px,py))};
+  c.save();c.shadowColor="#ffd27a";c.shadowBlur=60*A.aber;c.fillStyle="#2a2118";const rx0=Math.min(dw*.42,dw/2),bor=forma((px,py)=>[dx-9+px,dy-9+py],dx,dy,dw+18,dh+9,rx0+9,rx0*1.25+9);c.beginPath();bor.forEach(([px,py],i)=>i?c.lineTo(px,py):c.moveTo(px,py));c.fill();c.restore();
+  const base=forma((px,py)=>[dx+px,dy+py],dx,dy,dw,dh);c.save();c.beginPath();base.forEach(([px,py],i)=>i?c.lineTo(px,py):c.moveTo(px,py));c.clip();
+  const g=c.createRadialGradient(dx+dw/2,dy+dh*.62,10,dx+dw/2,dy+dh*.62,dh*.8);g.addColorStop(0,"#fff6d0");g.addColorStop(.4,"#ffd27a");g.addColorStop(1,"#7cc4ff");c.fillStyle=g;c.globalAlpha=a*(.15+.85*A.aber);c.fillRect(dx,dy,dw,dh);c.globalAlpha=a;
+  // folha (gira na dobradiça da esquerda)
+  const T=(px,py)=>[dx+px*ca,dy+dh/2+(py-dh/2)*(1-.14*sa*(px/dw))];
+  const fo=forma(T,dx,dy,dw,dh);const gr=c.createLinearGradient(dx,0,dx+dw,0);gr.addColorStop(0,"#5a3d22");gr.addColorStop(.5,"#7a5430");gr.addColorStop(1,"#6b4828");
+  c.fillStyle=gr;c.beginPath();fo.forEach(([px,py],i)=>i?c.lineTo(px,py):c.moveTo(px,py));c.fill();
+  const pa=forma((px,py)=>T(px+25,py+25),0,0,dw-50,dh*.36,Math.min(dw*.42,dw/2)-25,Math.min(dw*.42,dw/2)*1.25-25).map(q=>q);c.strokeStyle="#3d2812";c.lineWidth=3;c.beginPath();pa.forEach(([px,py],i)=>i?c.lineTo(px,py):c.moveTo(px,py));c.stroke();
+  {const ic=T(dw/2,dh*.28),e=Math.max(.2,ca);c.save();c.strokeStyle="#e3ccff";c.fillStyle="#e3ccff";c.lineWidth=5*e;c.lineCap="round";c.lineJoin="round";c.shadowColor="#c29bf0";c.shadowBlur=14;c.beginPath();c.arc(ic[0],ic[1],34*e,0,TAU);c.globalAlpha=a*.25;c.fill();c.globalAlpha=a;c.stroke();c.beginPath();c.moveTo(ic[0],ic[1]-14);c.lineTo(ic[0],ic[1]+8*e);c.moveTo(ic[0]-11*e,ic[1]-2);c.lineTo(ic[0],ic[1]+10);c.lineTo(ic[0]+11*e,ic[1]-2);c.moveTo(ic[0]-14*e,ic[1]+16);c.lineTo(ic[0]+14*e,ic[1]+16);c.stroke();c.restore()}
+  const k=T(dw-20,dh*.55);c.fillStyle="#d8a93a";c.beginPath();c.arc(k[0],k[1],7*Math.max(.3,ca),0,TAU);c.fill();c.restore();
+  A.maca=[k[0],k[1]];c.restore()}
+/* ---------- a voz do olho (gravada com a voz de verdade dele; a boca segue o volume da fala) ---------- */
+const som={on:false,falas:null,atual:null,k:null,aud:{}};let tocou={};
+fetch("audio/falas.json").then(r=>r.json()).then(j=>{som.falas=j;for(const k in j)som.aud[k]=new Audio("audio/"+k+".ogg")}).catch(()=>{});
+function ligaSom(){som.on=true;document.getElementById("som").textContent="🔊"}
+function liberaSom(){ligaSom();tocou={};for(const k in som.aud){const a=som.aud[k];a.volume=0;a.play().then(()=>{a.pause();a.currentTime=0;a.volume=1}).catch(()=>{})}}
+document.getElementById("som").onclick=()=>{if(som.on){som.on=false;document.getElementById("som").textContent="🔇";if(som.atual)som.atual.pause()}else liberaSom()};
+{const ov=document.getElementById("somov"),fecha=()=>{ov.classList.add("fora");document.body.style.overflow="";setTimeout(()=>ov.remove(),500)};
+if(LOOPM||DBG.length)ov.remove();else{document.body.style.overflow="hidden";document.getElementById("somligar").onclick=()=>{liberaSom();fecha()};document.getElementById("semsom").onclick=e=>{e.preventDefault();fecha()}}}
+document.addEventListener("click",ev=>{if(!sombtn||som.on)return;const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)*DPR,y=(ev.clientY-r.top)*DPR;if(x>=sombtn.x0&&x<=sombtn.x1&&y>=sombtn.y0&&y<=sombtn.y1)liberaSom()});
+document.addEventListener("click",()=>{},{once:true});
+function tocar(k){if(!som.on||!som.aud[k]||tocou[k])return;tocou[k]=1;if(som.atual)som.atual.pause();som.atual=som.aud[k];som.k=k;som.atual.currentTime=0;som.atual.volume=1;som.atual.play().catch(()=>{})}
+function bocaDaFala(){const a=som.atual;if(a&&!a.paused&&!a.ended&&som.falas){const f=som.falas[som.k],i=Math.min(f.env.length-1,Math.floor(a.currentTime/f.passo));o.vozExt=f.env[i]*.62;o.falando=true}else o.vozExt=null}
+function fr(k,x){if(!som.on||!som.aud[k])return x;const a=som.aud[k];if(!tocou[k])return 0;if(a.ended)return 1;return Math.min(1,a.currentTime/(a.duration||3))}
+let sombtn=null;
+/* ---------- cenas (o que o scroll aciona) ---------- */
+function cena(i,pp){
+  const t=(x,y)=>clamp((pp-x)/(y-x)), dig=(k,x,y)=>M[k].slice(0,Math.floor(t(x,y)*M[k].length)),dig2=(k,x,y)=>M[k].slice(0,Math.floor((som.on?fr(k,0):t(x,y))*M[k].length));
+  const alvo={phone:0,laptop:0,door:0,exY:260,exX:70,braco:0,tag:0};
+  sombtn=null;o.modo="";o.ouvindo="";o.falando=false;o.lado="direita";chat={items:[],pontos:false,cards:0};let mini=0;
+  const U1=()=>msg("u1",1),A1=()=>msg("a1",-1);
+  if(i===0){alvo.door=1;alvo.exY=300;A.alvoAber=ease(t(.25,.85));alvo.braco=pp<.2?ease(t(0,.2)):pp>.9?1-ease(t(.9,1)):1}
+  if(i===1){alvo.phone=1;o.ouvindo="fala";chat.items=[msg("u1",1,dig("u1",.05,.7))]}
+  if(i===2){alvo.phone=1;o.modo="nuvem";chat.items=[U1()];chat.pontos=true}
+  if(i===3){o.modo="web";o.itens=["pão de fermentação","vídeos","receitas","blog","mapas"]}
+  if(i===4){alvo.phone=1;chat.items=[U1(),msg("a1",-1,M.a1.slice(0,Math.floor(fr("a1",1)*M.a1.length))) ].filter(x=>x.txt);chat.cards=som.on?(tocou.a1?ease(t(.1,.7)):0):ease(t(.1,.7));chat.somBtn=!som.on}
+  if(i===5){o.modo="codigo";const k=pp>.7?2:pp>.35?1:0;if(k>=txtI){o.escreve(TXT[k]);txtI=k+1}}
+  if(i===6){alvo.phone=1;chat.cards=1;chat.items=[U1(),A1(),msg("u2",1),msg("a2",-1,dig2("a2",.2,.7))].filter(x=>x.txt);chat.somBtn=!som.on;const n=dig2("a2",.2,.7).length;o.falando=n>0&&n<M.a2.length}
+  if(i===7){alvo.laptop=1;alvo.phone=1;mini=1;chat.cards=1;chat.somBtn=!som.on;chat.items=[U1(),A1(),msg("u2",1),msg("a2",-1),msg("u3",1,dig("u3",.05,.4)),msg("a3",-1,t(.45,.85)>0?dig2("a3",.45,.85):"")].filter(x=>x.txt)}
+  if(i===8){alvo.tag=1}
+  if(i===9){alvo.door=1;A.alvoAber=1;alvo.braco=0;alvo.exY=330}
+  o.fixo=(i===0||i>=8)?10:0;
+  Object.assign(T,alvo);A.mini=lerp(A.mini,mini,.1)}
+const T={phone:0,laptop:0,door:1,exY:300,exX:70,braco:0,tag:0};A.alvoAber=0;
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches);
+/* ---------- clique na porta: ela abre e a página desce até as plataformas ---------- */
+let forca=0;
+function noDaPorta(ev){if(passo!==0)return false;const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left-OX)/S,y=(ev.clientY-r.top-OY)/S;return x>=300&&x<=470&&y>=110&&y<=460}
+let voando=false;
+function voar(alvo,ms){const y0=scrollY,d=alvo-y0,t0=performance.now(),e=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;voando=true;document.body.classList.add("voando");
+  (function f(n){const k=Math.min(1,(n-t0)/ms);scrollTo({top:y0+d*e(k),behavior:"instant"});if(k<1)requestAnimationFrame(f);else{setTimeout(()=>{voando=false;forca=0;document.body.classList.remove("voando")},120)}})(t0)}
+function escolha(on){forca=on?1:0;document.getElementById("hero-esc").hidden=!on;document.getElementById("hero-txt").hidden=on;if(on)scrollTo({top:0,behavior:"smooth"})}
+document.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest("a,button,.ver"))return;if(noDaPorta(ev))escolha(!forca)});
+document.getElementById("voltar").onclick=e=>{e.preventDefault();escolha(false)};
+document.addEventListener("mousemove",ev=>{document.body.style.cursor=noDaPorta(ev)?"pointer":""});
+/* ---------- laço ---------- */
+let last=performance.now(),acc=0;
+function atualiza(dms){acc+=Math.min(100,dms);let n=0;while(acc>=33&&n<4){acc-=33;n++;o.tick()}
+  const vh=innerHeight;let melhor=0,md=1e9;document.querySelectorAll(".passo").forEach((el,i)=>{const r=el.getBoundingClientRect(),cc=(r.top+r.bottom)/2,d=Math.abs(cc-vh*.5);if(d<md){md=d;melhor=i;p=clamp((vh*.5-r.top)/r.height)}});
+  if(voando){melhor=0;p=1}
+  if(DBG.length){melhor=DBG[0];p=DBG[1]/100}
+  if(FORCA){melhor=FORCA[0];p=FORCA[1]}
+  else if(melhor===0&&!voando)p=clamp(scrollY/(vh*.9));
+  if(melhor!==passo){passo=melhor;window.__passoAtual=passo;tocou={};if(som.atual){som.atual.pause()}o.piscar();o.olhar(1,1.4)}
+  cena(passo,p);
+  if(passo===4&&p>.1)tocar("a1");if(passo===6&&p>.1)tocar("a2");if(passo===7&&p>.4)tocar("a3");bocaDaFala();
+  if(forca&&passo===0){A.alvoAber=1;T.braco=A.aber>.85?0:1}
+  A.phone=lerp(A.phone,T.phone,.12);A.laptop=lerp(A.laptop,T.laptop,.12);A.door=lerp(A.door,T.door,.1);A.exY=lerp(A.exY,T.exY,.08);A.exX=lerp(A.exX,T.exX,.08);A.braco=lerp(A.braco,T.braco,.14);A.aber=lerp(A.aber,A.alvoAber||0,.12);A.tag=lerp(A.tag,T.tag,.1);A.door=lerp(A.door,T.door,T.door?0.1:0.25)}
+function desenha(){
+  document.getElementById("dica").style.opacity=scrollY>40?0:1;
+  c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,cv.clientWidth,cv.clientHeight);
+  c.save();c.translate(OX,OY);c.scale(S,S);
+  porta(A.door);
+  const ex=A.exX,ey=A.exY;
+  o.extra=[];if(A.tag>.02){const tx=262,ty=250;c.save();c.globalAlpha=Math.min(1,A.tag);c.translate(tx+(1-Math.min(1,A.tag))*30,ty);c.rotate(-.05);c.shadowColor="#0008";c.shadowBlur=24;
+    if(T.tag===2){const g=c.createLinearGradient(0,0,0,110);g.addColorStop(0,"#c29bf0");g.addColorStop(1,"#7b4fb0");c.fillStyle=g;rr(0,0,170,110,22);c.fill();c.shadowBlur=0;c.strokeStyle="#1b0d28";c.lineWidth=6;c.lineCap="round";c.lineJoin="round";c.beginPath();c.moveTo(85,18);c.lineTo(85,56);c.moveTo(68,40);c.lineTo(85,58);c.lineTo(102,40);c.moveTo(62,72);c.lineTo(108,72);c.stroke();c.fillStyle="#1b0d28";c.font="700 17px system-ui";c.textAlign="center";c.fillText("Baixar",85,98)}
+    else{const g=c.createLinearGradient(0,0,170,0);g.addColorStop(0,"#c29bf0");g.addColorStop(1,"#7cc4ff");c.fillStyle=g;rr(0,0,170,110,22);c.fill();c.shadowBlur=0;c.fillStyle="#1b0d28";c.textAlign="center";c.font="800 46px system-ui";c.fillText("R$ 0",85,66);c.font="600 15px system-ui";c.fillText("grátis pra sempre",85,92)}
+    c.restore();o.extra.push({lado:1,tx:tx-ex+4,ty:ty+55-ey,oy:55,esticado:Math.min(1,A.tag),arco:.6})}
+  if(A.door>.05&&A.maca){o.extra.push({lado:1,tx:A.maca[0]-ex-8,ty:A.maca[1]-ey,oy:55,esticado:A.braco,arco:1,k:A.door})}
+  
+  if(A.laptop>.01)notebook(170+(1-A.laptop)*40,150,A.laptop*A.laptop);
+  if(A.phone>.01){const m=A.mini;celular(lerp(330,424,m)+(1-A.phone)*60,lerp(130,292,m),lerp(1,.66,m),A.phone)}
+  o.draw(c,ex,ey,1,1);
+  if(window.__ponte){const h=window.__hov,txt=h?"entra!":"a porta tá ali →";c.save();c.font="600 17px system-ui";const tw=c.measureText(txt).width+28,bx=ex-tw/2+10,by=ey-84;c.globalAlpha=.96;c.fillStyle="#f3eafc";rr(bx,by,tw,38,19);c.fill();c.beginPath();c.moveTo(ex-4,by+37);c.lineTo(ex+8,by+37);c.lineTo(ex+2,by+50);c.closePath();c.fill();c.fillStyle="#2a1638";c.textAlign="center";c.fillText(txt,bx+tw/2,by+25);c.restore()}
+  c.restore()}
+function quadro(now){atualiza(now-last);last=now;desenha();requestAnimationFrame(quadro)}
+window.__loop=(n,dms)=>{const SEG=[[0,0,.6,2.4],[1,0,1,2],[2,0,1,1.2],[3,0,1,3],[4,0,1,2.6],[5,0,1,3.6],[6,0,1,3],[7,0,1,3],[0,1,.2,2.2]],FPS=15;let t=n/FPS,a=0;for(const [ps,p0,p1,d] of SEG){if(t<a+d){FORCA=[ps,p0+(p1-p0)*(t-a)/d];break}a+=d}
+  if(!FORCA)FORCA=[0,0];LT=n*1000/FPS;atualiza(dms||1000/FPS);desenha();return {total:Math.round(SEG.reduce((s,x)=>s+x[3],0)*FPS)}};
+if(LOOPM){FORCA=[0,0];for(let i=0;i<60;i++)atualiza(33);FORCA=null;window.__loop(0);if(/soporta=1/.test(location.search)){let alvo=0,pp=0;window.__ponte=/ponte=1/.test(location.search);window.__hov=0;document.body.style.cursor='pointer';addEventListener('mouseleave',()=>{alvo=0;window.__hov=0});document.addEventListener('mouseover',()=>{alvo=.8;window.__hov=1});document.addEventListener('click',()=>{parent.location.href='projetos/porta/index.html'});let ult=performance.now();(function sp(now){requestAnimationFrame(sp);const dt=now-ult;ult=now;pp+=(alvo-pp)*.08;FORCA=[0,pp];LT=now;atualiza(dt);desenha()})(ult)}else if(/live=1/.test(location.search)){const tot=window.__loop(0).total,t0=performance.now();let ult=t0;(function lv(now){requestAnimationFrame(lv);const dt=now-ult;ult=now;const n=(((now-t0)/1000*15)%tot);FORCA=null;window.__loop(n,dt)})(t0)}if(/go=1/.test(location.search))(async()=>{const N=window.__loop(0).total;for(let i=0;i<N;i++){window.__loop(i);await fetch('/f/'+String(i).padStart(4,'0'),{method:'POST',body:cv.toDataURL('image/png')})}await fetch('/fim',{method:'POST',body:String(N)});document.title='pronto'})()}else
+if(DBG.length){for(let i=0;i<150;i++)atualiza(33);(function d(){desenha();requestAnimationFrame(d)})()}else if(!LOOPM)requestAnimationFrame(quadro);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.3});document.querySelectorAll('.cartao').forEach(el=>io.observe(el));
+/* ---------- fake door ---------- */
+const q=n=>{try{fetch("/clique",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({botao:n,quando:new Date().toISOString()})}).catch(()=>{})}catch(e){}};
+document.querySelectorAll("[data-dl]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();q(a.dataset.dl);document.getElementById("ver2").classList.add("on")}));
+document.getElementById("fecha").onclick=e=>{e.preventDefault();document.getElementById("ver2").classList.remove("on")};
+document.getElementById("f").onsubmit=e=>{e.preventDefault();const v=e.target.querySelector("input").value;if(v)fetch("/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:v})}).catch(()=>{});e.target.parentNode.innerHTML="<h2>Anotado</h2><p>Obrigado!</p>"};
+})();
+</script></body></html>

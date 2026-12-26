@@ -115,6 +115,7 @@
             "url": "projetos/porta/index.html"
         },
         "mediaClass": "proj-media--embed",
-        "embed": "projetos/porta/index.html?loop=1&soporta=1"
+        "embed": "projetos/porta/index.html?loop=1&soporta=1&ponte=1",
+        "bare": true
     }
 ]

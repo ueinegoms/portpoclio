@@ -232,6 +232,8 @@
             object-fit: contain;
         }
         /* mídia no tamanho dela (ex.: o olho animado, com fundo transparente): sem esticar pra caber */
+        .proj-bare { display:block; width:min(92vw,560px); }
+        .proj-bare iframe { display:block; width:100%; aspect-ratio: 560 / 640; border:0; background:transparent; }
         .proj-media--embed iframe { width: min(100%, 460px); aspect-ratio: 560 / 640; border: 0; background: transparent; color-scheme: normal; }
         .proj-media--embed { display: flex; justify-content: center; overflow: visible; }
         .proj-media--natural { width: auto; display: flex; justify-content: center; overflow: visible; }
@@ -681,7 +683,7 @@ const postFragSrc = `
             float blockPx = max(u_ditherRes, 1.0);
             vec2 pixelCoord = uv * u_canvasPx;
             vec2 cell = floor(pixelCoord / blockPx);
-            float step = floor(u_friedPhase * 14.0); // degraus, não deslize
+            float step = mod(floor(u_friedPhase * 14.0), 61.0); // degraus, não deslize
             // deslocamentos diferentes em x/y por degrau — somar o mesmo
             // valor nos dois eixos é uma translação diagonal uniforme (por
             // isso deslizava pro canto); com eixos diferentes, cada degrau
@@ -1086,6 +1088,10 @@ function loadProjetos() {
             const linksHtml = (p.links && p.links.length)
                 ? `<div class="proj-links">${p.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label}</a>`).join('')}</div>`
                 : '';
+            if (p.bare && p.embed) {
+                templates.projetos[p.id] = `<div class="instancia-container"><a class="proj-bare" href="${p.cta.url}" aria-label="${p.title}"><iframe src="${p.embed}" title="${p.title}" loading="lazy" scrolling="no" tabindex="-1"></iframe></a></div>`;
+                return;
+            }
             templates.projetos[p.id] = `<div class="instancia-container"><div class="proj-card">
                 ${mediaHtml}
                 <div class="proj-info">
