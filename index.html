@@ -228,6 +228,11 @@
             width: 100%; display: block; border-radius: 8px;
             object-fit: contain;
         }
+        /* mídia no tamanho dela (ex.: o olho animado, com fundo transparente): sem esticar pra caber */
+        .proj-media--embed iframe { width: min(100%, 460px); aspect-ratio: 560 / 640; border: 0; background: transparent; color-scheme: normal; }
+        .proj-media--embed { display: flex; justify-content: center; overflow: visible; }
+        .proj-media--natural { width: auto; display: flex; justify-content: center; overflow: visible; }
+        .proj-media--natural img { width: auto; max-width: min(100%, 494px); max-height: 560px; }
         .proj-media .media-label {
             position: absolute; inset: 0; display: flex; align-items: center;
             justify-content: center; gap: 10px;
@@ -762,7 +767,10 @@ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 let texW = 0, texH = 0;
 
 function resize(){
-    const r = devicePixelRatio || 1;
+    // o fundo é difuso (ondas + grão): não precisa de pixel de retina. Limitar o DPR e a largura
+    // corta a conta da GPU (era a causa do stutter na zona de projetos, onde roda o post-process)
+    const wrapW = canvas.parentElement.clientWidth || 1;
+    const r = Math.min(devicePixelRatio || 1, 1.25, 1600 / wrapW);
     const wrap = canvas.parentElement;
     const w = wrap.clientWidth;
     const h = wrap.clientHeight;
@@ -1050,10 +1058,12 @@ function loadProjetos() {
                     <img class="rs-top" src="${p.image2}" alt="${p.title}" loading="lazy">
                 </div>`;
             } else if (!skipMedia) {
-                const mediaContent = hasImage
+                const mediaContent = p.embed
+                    ? `<iframe src="${p.embed}" title="${p.title}" loading="lazy" scrolling="no" allowtransparency="true"></iframe>`
+                    : hasImage
                     ? `<img src="${p.image}" alt="${p.title}" loading="lazy">`
                     : `<div class="media-label"><div class="media-icon">▶</div></div>`;
-                const mediaClass = hasImage ? 'proj-media' : 'proj-media proj-media--placeholder';
+                const mediaClass = (hasImage ? 'proj-media' : 'proj-media proj-media--placeholder') + (p.mediaClass ? ' ' + p.mediaClass : '');
                 mediaHtml = `<div class="${mediaClass}">${mediaContent}</div>`;
             }
             // dashedText: true -> contorno do texto tracejado. CSS puro
