@@ -171,6 +171,9 @@
         .cta-display .cta-action:hover { opacity: 1; }
         .cta-display .cta-action .arr { font-size: 1.1rem; transition: transform 0.2s; }
         .cta-display .cta-action:hover .arr { transform: translateX(5px); }
+        .cta-display.cta-tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .cta-display.cta-tap h2 .arr { display:inline-block; transition: transform 0.2s; }
+        .cta-display.cta-tap:hover h2 .arr { transform: translateX(8px); }
         .cta-display .cta-links {
             display: flex; gap: 28px; flex-wrap: wrap; margin-top: 8px;
         }
@@ -1001,13 +1004,8 @@ const templates = {
             </div>
         </div></div>`,
 
-        "GO_DESENHOS": `<div class="instancia-container cta-inst"><div class="cta-display">
-            <div class="cta-eyebrow">Sketchbook</div>
-            <h2>focar em<br>artes?</h2>
-            <div class="cta-sub">Só rabiscada descompromissada<br>e antiga (um dia eu upo tudo)</div>
-            <button class="cta-action" onclick="injectIntent('desenhos')">
-                <span>Focar</span><span class="arr">→</span>
-            </button>
+        "GO_DESENHOS": `<div class="instancia-container cta-inst"><div class="cta-display cta-tap" role="button" tabindex="0" onclick="injectIntent('desenhos')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();injectIntent('desenhos')}">
+            <h2>focar em<br>artes? <span class="arr">→</span></h2>
             <div class="session-progress-wrap" data-sp-group="desenhos">
                 <div class="session-progress-label">
                     <span>Progresso da sessão</span>
@@ -1019,13 +1017,8 @@ const templates = {
             </div>
         </div></div>`,
 
-        "GO_PROJETOS": `<div class="instancia-container cta-inst"><div class="cta-display">
-            <div class="cta-eyebrow">Portfolio</div>
-            <h2>focar em<br>projetos?</h2>
-            <div class="cta-sub">Projetos: de sistemas, design ux, produtos digitais, jogos, e outras coisas<br>(inclusive essa experiência aqui)</div>
-            <button class="cta-action" onclick="injectIntent('projetos')">
-                <span>Focar</span><span class="arr">→</span>
-            </button>
+        "GO_PROJETOS": `<div class="instancia-container cta-inst"><div class="cta-display cta-tap" role="button" tabindex="0" onclick="injectIntent('projetos')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();injectIntent('projetos')}">
+            <h2>focar em<br>projetos? <span class="arr">→</span></h2>
             <div class="session-progress-wrap" data-sp-group="projetos">
                 <div class="session-progress-label">
                     <span>Progresso da sessão</span>
